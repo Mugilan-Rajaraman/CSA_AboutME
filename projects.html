@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CSA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="m-0">
+  <div class="grid grid-cols-[240px_1fr] min-h-screen w-full">
+
+
+    <aside class="bg-white p-6 shadow flex flex-col gap-3">
+      <a class="relative inline-block text-lg font-bold after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-black after:transition-all after:duration-300 hover:after:w-full" href="index.html">Games</a>
+      <a class="relative inline-block text-lg font-bold after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-black after:transition-all after:duration-300 hover:after:w-full" href="about.html">About</a>
+      <a class="relative inline-block text-lg font-bold after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-black after:transition-all after:duration-300 hover:after:w-full" href="contact.html">Contact</a>
+      <a class="relative inline-block text-lg font-bold after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-black after:transition-all after:duration-300 hover:after:w-full" href="projects.html">Projects</a>
+    </aside>
+
+
+    <main class="p-8 flex flex-col gap-5">
+      <div class="w-full bg-white p-6 rounded-xl shadow border border-red-200">
+        <h1 class="text-xl font-bold mb-2">First Sight</h1>
+        <div class="flex gap-2">
+          <div class="flex flex-col gap-6">
+          <p class="text-gray-600">FirstSight lets citizens capture incidents through photos or videos and instantly share them with nearby first responders. Our AI processes the media in real time, analyzing and summarizing key details from the scene, then sends an alert with geolocation and a concise report. Responders receive visual and contextual information before arriving, and nearby citizens can contribute additional media for continuous updates.</p>
+          <div class="flex flex-col gap-1">
+          <a class="hover:text-blue-600" href="https://github.com/wyattgill9/FirstSight-frontend.git" target="_blank">Frontend code in GitHub</a>
+          <a class="hover:text-blue-600" href="https://github.com/wyattgill9/FirstSight-backend.git" target="_blank">Backend code in GitHub</a>
+        </div>
+          </div>
+          <img class="w-[20%] h-[20%]" src="firstsight.png" alt="FirstSight">
+        </div>
+        
+
+      </div>
+      <div class="w-full bg-white p-6 rounded-xl shadow border border-purple-300">
+        <h1 class="text-xl font-bold mb-2">SafeSurf</h1>
+        <div class="flex gap-2">
+          <div class="flex flex-col gap-6">
+          <p class="text-gray-600">It’s a simple web extension that allows users to input a link into a text box, which the application then analyzes to evaluate its safety. It does this by calculating the link’s entropy to measure its randomness and by checking it against a database of blacklisted terms commonly found in malicious URLs. This process enables the extension to quickly flag potentially harmful links and help users determine whether a link is safe before visiting it.</p>
+          <div class="flex flex-col gap-1">
+          <a class="hover:text-blue-600" href="https://github.com/Sanjan-Prabu/CipherSafeSurf.git" target="_blank">Frontend + Backend code in GitHub</a>
+        </div>
+          </div>
+          <img class="w-[20%] h-[20%]" src="safesurf.png" alt="SafeSurf">
+        </div>
+        
+
+      </div>
+      <div class="w-full bg-white p-6 rounded-xl shadow border border-yellow-200">
+        <h1 class="text-xl font-bold mb-2">Nautilus</h1>
+        <div class="flex gap-2">
+          <div class="flex flex-col gap-6">
+          <p class="text-gray-600">Nautilus is a mobile-native scouting and attendance management application designed for FIRST Robotics Competition teams. Built with React Native, TypeScript, and Expo, it provides a cross-platform solution for tracking robot performance data and team member attendance. Currently in early development, the app offers essential scouting functionality while maintaining a modern, native mobile experience for both Android and iOS platforms.</p>
+          <div class="flex flex-col gap-1">
+          <a class="hover:text-blue-600" href="https://github.com/frc-emotion/nautilus-frontend.git" target="_blank">Frontend code in GitHub</a>
+          <a class="hover:text-blue-600" href="https://github.com/frc-emotion/nautilus-backend.git" target="_blank">Backend code in GitHub</a>
+        </div>
+          </div>
+          <img class="w-[70%] h-[70%]" src="nautilus.png" alt="Nautilus">
+        </div>
+        
+
+      </div>
+    </main>
+
+  </div>
+</body>
+</html>

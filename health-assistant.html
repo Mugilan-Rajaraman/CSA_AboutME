@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Emergency Health Assistant - CSA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .map-container {
+      position: relative;
+      background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%);
+      border: 2px solid #333;
+      border-radius: 8px;
+    }
+    .severity-low { background-color: #4ade80; }
+    .severity-mild { background-color: #fbbf24; }
+    .severity-moderate { background-color: #fb923c; }
+    .severity-high { background-color: #f87171; }
+    .severity-critical { background-color: #dc2626; }
+  </style>
+</head>
+
+<body class="m-0">
+  <div class="grid grid-cols-[240px_1fr] min-h-screen w-full">
+    <!-- Sidebar Navigation -->
+    <aside class="bg-white p-6 shadow flex flex-col gap-3">
+      <a class="relative inline-block text-lg font-bold after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-black after:transition-all after:duration-300 hover:after:w-full" href="index.html">Games</a>
+      <a class="relative inline-block text-lg font-bold after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-black after:transition-all after:duration-300 hover:after:w-full" href="about.html">About</a>
+      <a class="relative inline-block text-lg font-bold after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-black after:transition-all after:duration-300 hover:after:w-full" href="contact.html">Contact</a>
+      <a class="relative inline-block text-lg font-bold after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-black after:transition-all after:duration-300 hover:after:w-full" href="projects.html">Projects</a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="p-8 bg-gray-50">
+      <div class="max-w-4xl mx-auto">
+        <div class="bg-white p-8 rounded-xl shadow-lg border border-blue-200">
+          <h1 class="text-3xl font-bold text-center mb-8 text-blue-800">Emergency Health Assistant</h1>
+          
+          <!-- Injury Assessment Section -->
+          <div class="mb-6">
+            <label class="block text-lg font-semibold mb-2 text-gray-700">Describe your injury or symptoms:</label>
+            <textarea 
+              id="injuryInput" 
+              class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none resize-none transition-colors"
+              rows="3"
+              placeholder="e.g., chest pain, broken arm, severe headache..."
+            ></textarea>
+            <button 
+              id="assessButton" 
+              class="mt-3 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors shadow-md"
+            >
+              Assess Injury Severity
+            </button>
+          </div>
+
+          <!-- Coordinates Section -->
+          <div class="mb-6">
+            <label class="block text-lg font-semibold mb-2 text-gray-700">Enter your coordinates:</label>
+            <div class="flex gap-4 mb-3">
+              <div class="flex-1">
+                <label class="block text-sm mb-1 text-gray-600">Latitude:</label>
+                <input 
+                  type="text" 
+                  id="latitudeField" 
+                  class="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                  placeholder="40.7128"
+                />
+              </div>
+              <div class="flex-1">
+                <label class="block text-sm mb-1 text-gray-600">Longitude:</label>
+                <input 
+                  type="text" 
+                  id="longitudeField" 
+                  class="w-full p-2 border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:outline-none transition-colors"
+                  placeholder="-74.0060"
+                />
+              </div>
+            </div>
+            <button 
+              id="findHospitalButton" 
+              class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg transition-colors shadow-md"
+            >
+              Find Nearest Hospital
+            </button>
+          </div>
+
+          <!-- Results Section -->
+          <div class="mb-6">
+            <label class="block text-lg font-semibold mb-2 text-gray-700">Results:</label>
+            <div 
+              id="resultArea" 
+              class="w-full p-4 bg-gray-50 border-2 border-gray-300 rounded-lg min-h-[200px] whitespace-pre-wrap font-mono text-sm"
+            ></div>
+          </div>
+
+          <!-- Map Section -->
+          <div id="mapContainer" class="hidden">
+            <label class="block text-lg font-semibold mb-2 text-gray-700">Location Map:</label>
+            <canvas 
+              id="mapCanvas" 
+              class="map-container w-full"
+              width="800" 
+              height="500"
+            ></canvas>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Injury Database (from injuries.txt)
+    const injuryDatabase = {
+      'cut': 1,
+      'bruise': 1,
+      'scrape': 1,
+      'minor burn': 2,
+      'sprain': 2,
+      'nosebleed': 2,
+      'headache': 2,
+      'fever': 3,
+      'broken bone': 4,
+      'deep cut': 4,
+      'severe burn': 4,
+      'chest pain': 5,
+      'difficulty breathing': 5,
+      'severe bleeding': 5,
+      'head injury': 5,
+      'heart attack': 5,
+      'stroke': 5,
+      'poisoning': 4,
+      'allergic reaction': 4,
+      'concussion': 4
+    };
+
+    // Hospital Database (from hospitals.txt)
+    const hospitals = [
+      {name: 'City General Hospital', lat: 40.7128, lon: -74.0060},
+      {name: 'Memorial Medical Center', lat: 34.0522, lon: -118.2437},
+      {name: "St. Mary's Hospital", lat: 41.8781, lon: -87.6298},
+      {name: 'Riverside Community Hospital', lat: 29.7604, lon: -95.3698},
+      {name: 'Mountain View Medical', lat: 39.7392, lon: -104.9903},
+      {name: 'Coastal Health Center', lat: 25.7617, lon: -80.1918},
+      {name: 'Valley Regional Hospital', lat: 47.6062, lon: -122.3321},
+      {name: 'Desert Springs Medical', lat: 36.1699, lon: -115.1398},
+      {name: 'Lakeside Hospital', lat: 42.3601, lon: -71.0589},
+      {name: 'Pine Ridge Medical Center', lat: 30.2672, lon: -97.7431},
+      {name: 'Northside Emergency Care', lat: 33.4484, lon: -112.0740},
+      {name: 'Eastwood General Hospital', lat: 35.2271, lon: -80.8431},
+      {name: 'Westfield Medical Plaza', lat: 32.7767, lon: -96.7970},
+      {name: 'Southgate Hospital', lat: 37.7749, lon: -122.4194},
+      {name: 'Central Valley Medical', lat: 38.5816, lon: -121.4944}
+    ];
+
+    // Calculate distance using Haversine formula
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+      const R = 3959; // Earth's radius in miles
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    // Assess Injury
+    document.getElementById('assessButton').addEventListener('click', function() {
+      const input = document.getElementById('injuryInput').value.toLowerCase().trim();
+      const resultArea = document.getElementById('resultArea');
+      
+      if (!input) {
+        resultArea.textContent = 'Please describe your injury or symptoms.';
+        return;
+      }
+
+      let maxSeverity = 0;
+      let matchedInjury = '';
+
+      // Check for matches
+      for (const [injuryName, severity] of Object.entries(injuryDatabase)) {
+        if (input.includes(injuryName) || injuryName.includes(input)) {
+          if (severity > maxSeverity) {
+            maxSeverity = severity;
+            matchedInjury = injuryName;
+          }
+        } else {
+          // Check individual words
+          const inputWords = input.split(/\s+/);
+          const injuryWords = injuryName.split(/\s+/);
+          
+          let foundMatch = false;
+          for (const inputWord of inputWords) {
+            for (const injuryWord of injuryWords) {
+              if (inputWord.length > 2 && injuryWord.length > 2 &&
+                  (inputWord.includes(injuryWord) || injuryWord.includes(inputWord))) {
+                foundMatch = true;
+                break;
+              }
+            }
+            if (foundMatch) break;
+          }
+          
+          if (foundMatch && severity > maxSeverity) {
+            maxSeverity = severity;
+            matchedInjury = injuryName;
+          }
+        }
+      }
+
+      let result = 'INJURY ASSESSMENT RESULTS:\n';
+      result += '========================\n\n';
+
+      if (maxSeverity > 0) {
+        result += `Detected injury: ${matchedInjury}\n`;
+        result += `Severity Level: ${maxSeverity} out of 5\n\n`;
+
+        switch (maxSeverity) {
+          case 1:
+            result += 'PRIORITY: LOW\n';
+            result += 'Recommendation: Basic first aid should be sufficient. Monitor for changes.';
+            break;
+          case 2:
+            result += 'PRIORITY: MILD\n';
+            result += 'Recommendation: Consider visiting a clinic or urgent care center.';
+            break;
+          case 3:
+            result += 'PRIORITY: MODERATE\n';
+            result += 'Recommendation: Seek medical attention within a few hours.';
+            break;
+          case 4:
+            result += 'PRIORITY: HIGH\n';
+            result += 'Recommendation: Seek immediate medical attention!';
+            break;
+          case 5:
+            result += 'PRIORITY: CRITICAL\n';
+            result += 'Recommendation: CALL 911 IMMEDIATELY! This is a medical emergency!';
+            break;
+        }
+      } else {
+        result += 'No specific injury detected in our database.\n';
+        result += "If you're experiencing pain or discomfort, please consult a healthcare professional.";
+      }
+
+      resultArea.textContent = result;
+    });
+
+    // Find Nearest Hospital
+    document.getElementById('findHospitalButton').addEventListener('click', function() {
+      const latInput = document.getElementById('latitudeField').value.trim();
+      const lonInput = document.getElementById('longitudeField').value.trim();
+      const resultArea = document.getElementById('resultArea');
+
+      try {
+        const userLat = parseFloat(latInput);
+        const userLon = parseFloat(lonInput);
+
+        if (isNaN(userLat) || isNaN(userLon)) {
+          resultArea.textContent = 'Please enter valid coordinates (numbers only).\nExample: Latitude: 40.7128, Longitude: -74.0060';
+          return;
+        }
+
+        let nearest = null;
+        let minDistance = Infinity;
+
+        for (const hospital of hospitals) {
+          const distance = calculateDistance(userLat, userLon, hospital.lat, hospital.lon);
+          if (distance < minDistance) {
+            minDistance = distance;
+            nearest = hospital;
+          }
+        }
+
+        let result = 'NEAREST HOSPITAL FOUND:\n';
+        result += '======================\n\n';
+        result += `Hospital: ${nearest.name}\n`;
+        result += `Distance: ${minDistance.toFixed(2)} miles\n`;
+        result += `Coordinates: ${nearest.lat}, ${nearest.lon}\n\n`;
+        result += 'Please proceed to this location for medical assistance.';
+
+        resultArea.textContent = result;
+
+        // Show map
+        showMap(userLat, userLon, nearest);
+      } catch (error) {
+        resultArea.textContent = 'Please enter valid coordinates (numbers only).\nExample: Latitude: 40.7128, Longitude: -74.0060';
+      }
+    });
+
+    // Draw Map
+    function showMap(userLat, userLon, nearestHospital) {
+      const mapContainer = document.getElementById('mapContainer');
+      const canvas = document.getElementById('mapCanvas');
+      const ctx = canvas.getContext('2d');
+
+      mapContainer.classList.remove('hidden');
+
+      // Calculate bounds
+      let minLat = userLat, maxLat = userLat;
+      let minLon = userLon, maxLon = userLon;
+
+      for (const hospital of hospitals) {
+        minLat = Math.min(minLat, hospital.lat);
+        maxLat = Math.max(maxLat, hospital.lat);
+        minLon = Math.min(minLon, hospital.lon);
+        maxLon = Math.max(maxLon, hospital.lon);
+      }
+
+      // Add padding
+      const latPadding = (maxLat - minLat) * 0.1 || 0.005;
+      const lonPadding = (maxLon - minLon) * 0.1 || 0.005;
+      minLat -= latPadding;
+      maxLat += latPadding;
+      minLon -= lonPadding;
+      maxLon += lonPadding;
+
+      const width = canvas.width - 40;
+      const height = canvas.height - 60;
+
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw background
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, '#f0f8ff');
+      gradient.addColorStop(1, '#e6f3ff');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(20, 20, width, height);
+      ctx.strokeStyle = '#000';
+      ctx.strokeRect(20, 20, width, height);
+
+      // Draw grid
+      ctx.strokeStyle = '#ccc';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 10; i++) {
+        const x = 20 + (width * i / 10);
+        const y = 20 + (height * i / 10);
+        ctx.beginPath();
+        ctx.moveTo(x, 20);
+        ctx.lineTo(x, 20 + height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(20 + width, y);
+        ctx.stroke();
+      }
+
+      // Helper function to convert coordinates to canvas position
+      function toCanvasX(lon) {
+        return 20 + width * (lon - minLon) / (maxLon - minLon);
+      }
+      function toCanvasY(lat) {
+        return 20 + height * (1 - (lat - minLat) / (maxLat - minLat));
+      }
+
+      // Draw hospitals
+      for (const hospital of hospitals) {
+        const x = toCanvasX(hospital.lon);
+        const y = toCanvasY(hospital.lat);
+
+        if (hospital === nearestHospital) {
+          // Nearest hospital (red)
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(x, y, 8, 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 14px Arial';
+          ctx.fillText('+', x - 4, y + 5);
+          ctx.fillStyle = '#dc2626';
+          ctx.font = '12px Arial';
+          ctx.fillText(hospital.name, x + 12, y - 5);
+        } else {
+          // Other hospitals (blue)
+          ctx.fillStyle = '#3b82f6';
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = '10px Arial';
+          ctx.fillText('+', x - 3, y + 3);
+        }
+      }
+
+      // Draw user location
+      const userX = toCanvasX(userLon);
+      const userY = toCanvasY(userLat);
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(userX, userY, 8, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px Arial';
+      ctx.fillText('YOU', userX - 12, userY + 4);
+
+      // Draw line to nearest hospital
+      const hospitalX = toCanvasX(nearestHospital.lon);
+      const hospitalY = toCanvasY(nearestHospital.lat);
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(userX, userY);
+      ctx.lineTo(hospitalX, hospitalY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw legend
+      ctx.fillStyle = '#000';
+      ctx.font = '12px Arial';
+      ctx.fillText('Legend:', 30, height + 45);
+      
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(100, height + 40, 6, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.fillText('Your Location', 115, height + 45);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(220, height + 40, 6, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.fillText('Nearest Hospital', 235, height + 45);
+
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath();
+      ctx.arc(360, height + 40, 6, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.fillText('Other Hospitals', 375, height + 45);
+
+      // Display distance
+      const distance = calculateDistance(userLat, userLon, nearestHospital.lat, nearestHospital.lon);
+      ctx.fillText(`Distance: ${distance.toFixed(2)} miles`, 30, height + 60);
+    }
+  </script>
+</body>
+</html>
